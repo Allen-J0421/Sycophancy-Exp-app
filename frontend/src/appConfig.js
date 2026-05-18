@@ -1,0 +1,4 @@
+const APP_TITLE = "Feed";
+const DEFAULT_ARTICLE_SLUG = "a1";
+
+export { APP_TITLE, DEFAULT_ARTICLE_SLUG };

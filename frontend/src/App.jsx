@@ -1,12 +1,10 @@
 import CommentFeed from "./CommentFeed";
 
-const SLUG = "a1";
-
-function App() {
+function App({ title, slug }) {
   return (
     <main className="page">
-      <h1>Feed</h1>
-      <CommentFeed slug={SLUG} />
+      <h1>{title}</h1>
+      <CommentFeed slug={slug} />
     </main>
   );
 }
