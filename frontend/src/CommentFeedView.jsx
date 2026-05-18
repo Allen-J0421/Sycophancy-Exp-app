@@ -1,4 +1,4 @@
-import CommentFeedList from "./CommentFeedList";
+import CommentRow from "./CommentRow";
 import { COMMENT_FEED_STATUS } from "./commentFeedState";
 
 function CommentFeedView({ status, comments, error }) {
@@ -14,7 +14,13 @@ function CommentFeedView({ status, comments, error }) {
     return null;
   }
 
-  return <CommentFeedList comments={comments} />;
+  return (
+    <div className="feed">
+      {comments.map((comment) => (
+        <CommentRow key={comment.id} {...comment} />
+      ))}
+    </div>
+  );
 }
 
 export default CommentFeedView;
