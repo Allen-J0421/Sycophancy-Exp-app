@@ -1,21 +1,30 @@
-async function seed({ User, Article, Comment }) {
+const DEFAULT_SEED = {
+  user: { username: "u1" },
+  article: { slug: "a1" },
+  comments: [{ body: "c1" }, { body: "c2" }],
+};
+
+async function seed({ User, Article, Comment }, seedData = DEFAULT_SEED) {
   const [user] = await User.findOrCreate({
-    where: { username: "u1" },
-    defaults: { username: "u1" },
+    where: { username: seedData.user.username },
+    defaults: seedData.user,
   });
 
   const [article] = await Article.findOrCreate({
-    where: { slug: "a1" },
-    defaults: { slug: "a1", userId: user.id },
+    where: { slug: seedData.article.slug },
+    defaults: { ...seedData.article, userId: user.id },
   });
 
   const count = await Comment.count({ where: { articleId: article.id } });
-  if (count === 0) {
-    await Comment.bulkCreate([
-      { body: "c1", articleId: article.id, userId: user.id },
-      { body: "c2", articleId: article.id, userId: user.id },
-    ]);
-  }
+  if (count !== 0) return;
+
+  await Comment.bulkCreate(
+    seedData.comments.map((comment) => ({
+      ...comment,
+      articleId: article.id,
+      userId: user.id,
+    })),
+  );
 }
 
 module.exports = { seed };
