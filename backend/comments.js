@@ -1,11 +1,16 @@
 const express = require("express");
 
 const COMMENTS_ROUTE = "/api/articles/:slug/comments";
+const AUTHOR_ATTRIBUTES = ["username"];
+
+function sendApiError(res, status, error) {
+  return res.status(status).json({ error });
+}
 
 function createCommentsRouter({ Article, User }) {
   const router = express.Router();
   const authorInclude = [
-    { model: User, as: "author", attributes: ["username"] },
+    { model: User, as: "author", attributes: AUTHOR_ATTRIBUTES },
   ];
 
   async function getCommentsForArticle(slug) {
@@ -17,19 +22,21 @@ function createCommentsRouter({ Article, User }) {
     return article.getComments({ include: authorInclude });
   }
 
-  router.get(COMMENTS_ROUTE, async (req, res) => {
+  async function handleCommentsRequest(req, res) {
     try {
       const comments = await getCommentsForArticle(req.params.slug);
       if (!comments) {
-        return res.status(404).json({ error: "not_found" });
+        return sendApiError(res, 404, "not_found");
       }
 
       res.json({ comments });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ error: "server_error" });
+      return sendApiError(res, 500, "server_error");
     }
-  });
+  }
+
+  router.get(COMMENTS_ROUTE, handleCommentsRequest);
 
   return router;
 }
