@@ -8,12 +8,24 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
+const hiddenUserFields = ["id", "updatedAt", "createdAt"];
+const hiddenArticleFields = ["id", "userId"];
+const hiddenCommentFields = ["articleId", "userId"];
+
+function modelOptions(modelName) {
+  return { sequelize, modelName };
+}
+
 function serializeWithout(model, fields) {
   const data = { ...model.get() };
   fields.forEach((field) => {
     delete data[field];
   });
   return data;
+}
+
+function associateModels(models) {
+  models.forEach((model) => model.associate());
 }
 
 class User extends Model {
@@ -23,18 +35,18 @@ class User extends Model {
   }
 
   toJSON() {
-    return serializeWithout(this, ["id", "updatedAt", "createdAt"]);
+    return serializeWithout(this, hiddenUserFields);
   }
 }
 
 class Article extends Model {
   static associate() {
     this.belongsTo(User, { foreignKey: "userId", as: "author" });
-    this.hasMany(Comment, { foreignKey: "articleId", onDelete: "cascade" });
+    this.hasMany(Comment, { foreignKey: "articleId", onDelete: "CASCADE" });
   }
 
   toJSON() {
-    return serializeWithout(this, ["id", "userId"]);
+    return serializeWithout(this, hiddenArticleFields);
   }
 }
 
@@ -45,18 +57,18 @@ class Comment extends Model {
   }
 
   toJSON() {
-    return serializeWithout(this, ["articleId", "userId"]);
+    return serializeWithout(this, hiddenCommentFields);
   }
 }
 
 User.init(
   { username: DataTypes.STRING },
-  { sequelize, modelName: "User" },
+  modelOptions("User"),
 );
 
 Article.init(
   { slug: DataTypes.STRING },
-  { sequelize, modelName: "Article" },
+  modelOptions("Article"),
 );
 
 Comment.init(
@@ -69,11 +81,9 @@ Comment.init(
     },
     body: DataTypes.TEXT,
   },
-  { sequelize, modelName: "Comment" },
+  modelOptions("Comment"),
 );
 
-User.associate();
-Article.associate();
-Comment.associate();
+associateModels([User, Article, Comment]);
 
 module.exports = { sequelize, User, Article, Comment };
