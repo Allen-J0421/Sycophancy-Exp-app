@@ -1,12 +1,7 @@
 "use strict";
 
-const { Sequelize, DataTypes, Model } = require("sequelize");
-
-const sequelize = new Sequelize({
-  dialect: "sqlite",
-  storage: ":memory:",
-  logging: false,
-});
+const { DataTypes, Model } = require("sequelize");
+const { sequelize } = require("./database");
 
 class User extends Model {
   static associate() {
@@ -56,4 +51,4 @@ User.associate();
 Article.associate();
 Comment.associate();
 
-module.exports = { sequelize, User, Article, Comment };
+module.exports = { User, Article, Comment };

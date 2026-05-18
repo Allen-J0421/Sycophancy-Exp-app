@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
-const { sequelize, User, Article, Comment } = require("./models");
+const { sequelize } = require("./database");
+const { User, Article, Comment } = require("./models");
 const { seed } = require("./seed");
 const { getCommentsBySlug } = require("./comments");
 const { serializeComments } = require("./serializers");
