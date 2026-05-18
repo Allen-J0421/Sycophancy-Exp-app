@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const { createCommentsRouter } = require("./routes/comments");
+const { errorHandler } = require("./http");
 
 function createApp({ User, Article }) {
   const app = express();
@@ -10,10 +11,7 @@ function createApp({ User, Article }) {
 
   app.use("/api", createCommentsRouter({ User, Article }));
 
-  app.use((error, req, res, next) => {
-    console.error(error);
-    res.status(500).json({ error: "server_error" });
-  });
+  app.use(errorHandler);
 
   return app;
 }
