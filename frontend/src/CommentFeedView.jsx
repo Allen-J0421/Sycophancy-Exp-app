@@ -10,7 +10,7 @@ function CommentFeedView({ status, comments, error }) {
     return <p className="error">{error}</p>;
   }
 
-  if (status === COMMENT_FEED_STATUS.empty) {
+  if (comments.length === 0) {
     return null;
   }
 

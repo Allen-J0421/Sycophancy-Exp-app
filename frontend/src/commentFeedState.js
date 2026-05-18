@@ -1,7 +1,6 @@
 export const COMMENT_FEED_STATUS = {
   loading: "loading",
   success: "success",
-  empty: "empty",
   error: "error",
 };
 
@@ -21,14 +20,6 @@ function createSuccessState(comments) {
   };
 }
 
-function createEmptyState() {
-  return {
-    status: COMMENT_FEED_STATUS.empty,
-    comments: [],
-    error: null,
-  };
-}
-
 function createErrorState(error) {
   return {
     status: COMMENT_FEED_STATUS.error,
@@ -42,9 +33,7 @@ export function commentsReducer(state, action) {
     case "loading":
       return createLoadingState();
     case "success":
-      return action.comments.length === 0
-        ? createEmptyState()
-        : createSuccessState(action.comments);
+      return createSuccessState(action.comments);
     case "error":
       return createErrorState(action.error);
     default:
