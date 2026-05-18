@@ -2,14 +2,12 @@ const { sequelize } = require("./database");
 const { User, Article, Comment } = require("./models");
 const { seed } = require("./seed");
 const { createApp } = require("./app");
-const { getCommentsBySlug: queryCommentsBySlug } = require("./comments");
-const { serializeComments } = require("./serializers");
+const { createCommentService } = require("./commentService");
 
 const PORT = 3001;
-const getCommentsBySlug = (slug) =>
-  queryCommentsBySlug({ Article, User, slug });
+const listCommentsBySlug = createCommentService({ Article, User });
 
-const app = createApp({ getCommentsBySlug, serializeComments });
+const app = createApp({ listCommentsBySlug });
 
 async function bootstrap() {
   await sequelize.sync({ alter: true });
