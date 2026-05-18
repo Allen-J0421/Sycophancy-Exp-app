@@ -1,8 +1,9 @@
 const API_ROOT = "/api";
+const COMMENTS_LOAD_ERROR = "Failed to load comments";
 
-async function readJson(res) {
+async function readCommentsJson(res) {
   if (!res.ok) {
-    throw new Error(`Failed to load comments: ${res.status}`);
+    throw new Error(`${COMMENTS_LOAD_ERROR}: ${res.status}`);
   }
 
   return res.json();
@@ -14,6 +15,6 @@ function articleCommentsPath(slug) {
 
 export async function getComments(slug, options = {}) {
   const res = await fetch(articleCommentsPath(slug), options);
-  const data = await readJson(res);
+  const data = await readCommentsJson(res);
   return data.comments;
 }
