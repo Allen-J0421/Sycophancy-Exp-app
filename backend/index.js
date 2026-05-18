@@ -4,7 +4,7 @@ const { sequelize, User, Article, Comment } = require("./models");
 const { createCommentsRouter } = require("./comments");
 const { seed: seedDatabase } = require("./seed");
 
-const PORT = 3001;
+const DEFAULT_PORT = 3001;
 
 function createApp() {
   const app = express();
@@ -19,14 +19,26 @@ function seed() {
   return seedDatabase({ User, Article, Comment });
 }
 
-async function start() {
-  const app = createApp();
-
+async function prepareDatabase() {
   await sequelize.sync({ alter: true });
   await seed();
-  app.listen(PORT, () =>
-    console.log(`Server running on http://localhost:${PORT}`),
+}
+
+function serverUrl(port) {
+  return `http://localhost:${port}`;
+}
+
+function listen(app, port) {
+  return app.listen(port, () =>
+    console.log(`Server running on ${serverUrl(port)}`),
   );
+}
+
+async function start({ port = DEFAULT_PORT } = {}) {
+  const app = createApp();
+
+  await prepareDatabase();
+  return listen(app, port);
 }
 
 if (require.main === module) {
