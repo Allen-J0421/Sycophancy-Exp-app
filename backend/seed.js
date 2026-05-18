@@ -28,11 +28,17 @@ function buildSeedComments(article, user) {
   }));
 }
 
-async function seedArticleComments(Comment, article, user) {
+async function hasArticleComments(Comment, article) {
   const count = await Comment.count({ where: { articleId: article.id } });
-  if (count === 0) {
-    await Comment.bulkCreate(buildSeedComments(article, user));
+  return count > 0;
+}
+
+async function seedArticleComments(Comment, article, user) {
+  if (await hasArticleComments(Comment, article)) {
+    return;
   }
+
+  await Comment.bulkCreate(buildSeedComments(article, user));
 }
 
 async function seed({ User, Article, Comment }) {
