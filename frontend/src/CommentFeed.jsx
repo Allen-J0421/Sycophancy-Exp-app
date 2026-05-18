@@ -1,24 +1,8 @@
-import { useEffect, useState } from "react";
-import { getComments } from "./api";
 import CommentRow from "./CommentRow";
+import { useComments } from "./useComments";
 
 function CommentFeed({ slug }) {
-  const [comments, setComments] = useState([]);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setError(null);
-
-    getComments(slug, { signal: controller.signal })
-      .then(setComments)
-      .catch((err) => {
-        if (err.name === "AbortError") return;
-        setError(err.message);
-      });
-
-    return () => controller.abort();
-  }, [slug]);
+  const { comments, error } = useComments(slug);
 
   if (error) return <p className="error">{error}</p>;
   if (comments.length === 0) return null;
