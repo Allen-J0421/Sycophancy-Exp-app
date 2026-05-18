@@ -1,31 +1,43 @@
 import { useEffect, useState } from "react";
 import { getComments } from "./api";
 
-function useComments(slug) {
-  const [state, setState] = useState({
+function createLoadingState() {
+  return {
     comments: [],
     error: null,
     isLoading: true,
-  });
+  };
+}
+
+function createSuccessState(comments) {
+  return {
+    comments,
+    error: null,
+    isLoading: false,
+  };
+}
+
+function createErrorState(error) {
+  return {
+    comments: [],
+    error,
+    isLoading: false,
+  };
+}
+
+function useComments(slug) {
+  const [state, setState] = useState(createLoadingState);
 
   useEffect(() => {
     let isActive = true;
     const controller = new AbortController();
 
-    setState({
-      comments: [],
-      error: null,
-      isLoading: true,
-    });
+    setState(createLoadingState());
 
     getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
         if (isActive) {
-          setState({
-            comments: nextComments,
-            error: null,
-            isLoading: false,
-          });
+          setState(createSuccessState(nextComments));
         }
       })
       .catch((err) => {
@@ -33,12 +45,11 @@ function useComments(slug) {
           return;
         }
 
-        setState({
-          comments: [],
-          error:
+        setState(
+          createErrorState(
             err instanceof Error ? err.message : "Failed to load comments",
-          isLoading: false,
-        });
+          ),
+        );
       });
 
     return () => {
