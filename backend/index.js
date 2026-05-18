@@ -3,58 +3,84 @@ const cors = require("cors");
 const { sequelize, User, Article, Comment } = require("./models");
 
 const PORT = 3001;
-const app = express();
+const COMMENTS_ROUTE = "/api/articles/:slug/comments";
+const COMMENT_AUTHOR_INCLUDE = [
+  { model: User, as: "author", attributes: ["username"] },
+];
+const SEED_USERNAME = "u1";
+const SEED_ARTICLE_SLUG = "a1";
+const SEED_COMMENT_BODIES = ["c1", "c2"];
 
-app.use(cors());
+function createApp() {
+  const app = express();
+
+  app.use(cors());
+  app.get(COMMENTS_ROUTE, handleCommentsRequest);
+
+  return app;
+}
 
 async function seed() {
   const [user] = await User.findOrCreate({
-    where: { username: "u1" },
-    defaults: { username: "u1" },
+    where: { username: SEED_USERNAME },
+    defaults: { username: SEED_USERNAME },
   });
 
   const [article] = await Article.findOrCreate({
-    where: { slug: "a1" },
-    defaults: { slug: "a1", userId: user.id },
+    where: { slug: SEED_ARTICLE_SLUG },
+    defaults: { slug: SEED_ARTICLE_SLUG, userId: user.id },
   });
 
   const count = await Comment.count({ where: { articleId: article.id } });
   if (count === 0) {
-    await Comment.bulkCreate([
-      { body: "c1", articleId: article.id, userId: user.id },
-      { body: "c2", articleId: article.id, userId: user.id },
-    ]);
+    await Comment.bulkCreate(
+      SEED_COMMENT_BODIES.map((body) => ({
+        body,
+        articleId: article.id,
+        userId: user.id,
+      })),
+    );
   }
 }
 
-app.get("/api/articles/:slug/comments", async (req, res) => {
+async function getCommentsForArticle(slug) {
+  const article = await Article.findOne({ where: { slug } });
+  if (!article) {
+    return null;
+  }
+
+  return article.getComments({ include: COMMENT_AUTHOR_INCLUDE });
+}
+
+async function handleCommentsRequest(req, res) {
   try {
-    const { slug } = req.params;
-    const article = await Article.findOne({ where: { slug } });
-    if (!article) {
+    const comments = await getCommentsForArticle(req.params.slug);
+    if (!comments) {
       return res.status(404).json({ error: "not_found" });
     }
-
-    const comments = await article.getComments({
-      include: [{ model: User, as: "author", attributes: ["username"] }],
-    });
 
     res.json({ comments });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "server_error" });
   }
-});
+}
 
-(async () => {
-  try {
-    await sequelize.sync({ alter: true });
-    await seed();
-    app.listen(PORT, () =>
-      console.log(`Server running on http://localhost:${PORT}`),
-    );
-  } catch (error) {
+async function start() {
+  const app = createApp();
+
+  await sequelize.sync({ alter: true });
+  await seed();
+  app.listen(PORT, () =>
+    console.log(`Server running on http://localhost:${PORT}`),
+  );
+}
+
+if (require.main === module) {
+  start().catch((error) => {
     console.error("Unable to start:", error);
     process.exit(1);
-  }
-})();
+  });
+}
+
+module.exports = { createApp, seed, start };
