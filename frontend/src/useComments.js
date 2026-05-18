@@ -1,24 +1,44 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { getComments } from "./api";
 
+const initialState = {
+  comments: [],
+  error: null,
+};
+
+function commentsReducer(state, action) {
+  switch (action.type) {
+    case "load":
+      return { ...state, error: null };
+    case "success":
+      return { comments: action.comments, error: null };
+    case "failure":
+      return { ...state, error: action.message };
+    default:
+      return state;
+  }
+}
+
 function useComments(slug) {
-  const [comments, setComments] = useState([]);
-  const [error, setError] = useState(null);
+  const [{ comments, error }, dispatch] = useReducer(
+    commentsReducer,
+    initialState,
+  );
 
   useEffect(() => {
     let isActive = true;
 
-    setError(null);
+    dispatch({ type: "load" });
 
     getComments(slug)
       .then((nextComments) => {
         if (isActive) {
-          setComments(nextComments);
+          dispatch({ type: "success", comments: nextComments });
         }
       })
       .catch((err) => {
         if (isActive) {
-          setError(err.message);
+          dispatch({ type: "failure", message: err.message });
         }
       });
 
