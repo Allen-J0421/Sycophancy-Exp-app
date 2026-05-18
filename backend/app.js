@@ -1,20 +1,14 @@
 const express = require("express");
 const cors = require("cors");
-const { getCommentsBySlug } = require("./comments");
-const { serializeComments } = require("./serializers");
 
-function createApp({ User, Article }) {
+function createApp({ getCommentsBySlug, serializeComments }) {
   const app = express();
 
   app.use(cors());
 
   app.get("/api/articles/:slug/comments", async (req, res) => {
     try {
-      const comments = await getCommentsBySlug({
-        Article,
-        User,
-        slug: req.params.slug,
-      });
+      const comments = await getCommentsBySlug(req.params.slug);
       if (!comments) {
         return res.status(404).json({ error: "not_found" });
       }
