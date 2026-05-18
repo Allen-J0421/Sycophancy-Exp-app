@@ -2,6 +2,10 @@ const express = require("express");
 
 const COMMENTS_ROUTE = "/:slug/comments";
 const AUTHOR_ATTRIBUTES = ["username"];
+const HTTP_NOT_FOUND = 404;
+const HTTP_SERVER_ERROR = 500;
+const ERROR_NOT_FOUND = "not_found";
+const ERROR_SERVER = "server_error";
 
 function sendApiError(res, status, error) {
   return res.status(status).json({ error });
@@ -26,13 +30,13 @@ function createCommentsRouter({ Article, User }) {
     try {
       const comments = await getCommentsForArticle(req.params.slug);
       if (!comments) {
-        return sendApiError(res, 404, "not_found");
+        return sendApiError(res, HTTP_NOT_FOUND, ERROR_NOT_FOUND);
       }
 
       res.json({ comments });
     } catch (error) {
       console.error(error);
-      return sendApiError(res, 500, "server_error");
+      return sendApiError(res, HTTP_SERVER_ERROR, ERROR_SERVER);
     }
   }
 
