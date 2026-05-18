@@ -8,24 +8,10 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
-function omitFields(instance, fields) {
-  const data = { ...instance.get() };
-
-  for (const field of fields) {
-    delete data[field];
-  }
-
-  return data;
-}
-
 class User extends Model {
   static associate() {
     this.hasMany(Article, { foreignKey: "userId", onDelete: "CASCADE" });
     this.hasMany(Comment, { foreignKey: "userId" });
-  }
-
-  toJSON() {
-    return omitFields(this, ["id", "updatedAt", "createdAt"]);
   }
 }
 
@@ -34,20 +20,12 @@ class Article extends Model {
     this.belongsTo(User, { foreignKey: "userId", as: "author" });
     this.hasMany(Comment, { foreignKey: "articleId", onDelete: "cascade" });
   }
-
-  toJSON() {
-    return omitFields(this, ["id", "userId"]);
-  }
 }
 
 class Comment extends Model {
   static associate() {
     this.belongsTo(Article, { foreignKey: "articleId" });
     this.belongsTo(User, { as: "author", foreignKey: "userId" });
-  }
-
-  toJSON() {
-    return omitFields(this, ["articleId", "userId"]);
   }
 }
 

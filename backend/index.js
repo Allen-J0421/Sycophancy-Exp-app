@@ -3,6 +3,7 @@ const cors = require("cors");
 const { sequelize, User, Article, Comment } = require("./models");
 const { seed } = require("./seed");
 const { getCommentsBySlug } = require("./comments");
+const { serializeComments } = require("./serializers");
 
 const PORT = 3001;
 const app = express();
@@ -20,7 +21,7 @@ app.get("/api/articles/:slug/comments", async (req, res) => {
       return res.status(404).json({ error: "not_found" });
     }
 
-    res.json({ comments });
+    res.json({ comments: serializeComments(comments) });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "server_error" });
