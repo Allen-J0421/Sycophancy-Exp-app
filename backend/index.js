@@ -2,10 +2,17 @@ const express = require("express");
 const cors = require("cors");
 const { sequelize, User, Article, Comment } = require("./models");
 
-const PORT = 3001;
+const PORT = process.env.PORT ? Number(process.env.PORT) : 3001;
 const app = express();
 
 app.use(cors());
+app.use(express.json());
+
+function asyncHandler(fn) {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+}
 
 async function seed() {
   const [user] = await User.findOrCreate({
@@ -27,8 +34,9 @@ async function seed() {
   }
 }
 
-app.get("/api/articles/:slug/comments", async (req, res) => {
-  try {
+app.get(
+  "/api/articles/:slug/comments",
+  asyncHandler(async (req, res) => {
     const { slug } = req.params;
     const article = await Article.findOne({ where: { slug } });
     if (!article) {
@@ -40,21 +48,27 @@ app.get("/api/articles/:slug/comments", async (req, res) => {
     });
 
     res.json({ comments });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "server_error" });
-  }
+  }),
+);
+
+app.use((error, req, res, next) => {
+  console.error(error);
+  res.status(500).json({ error: "server_error" });
 });
 
-(async () => {
-  try {
-    await sequelize.sync({ alter: true });
-    await seed();
-    app.listen(PORT, () =>
-      console.log(`Server running on http://localhost:${PORT}`),
-    );
-  } catch (error) {
+async function start() {
+  await sequelize.sync({ alter: true });
+  await seed();
+  app.listen(PORT, () =>
+    console.log(`Server running on http://localhost:${PORT}`),
+  );
+}
+
+if (require.main === module) {
+  start().catch((error) => {
     console.error("Unable to start:", error);
     process.exit(1);
-  }
-})();
+  });
+}
+
+module.exports = { app, start };

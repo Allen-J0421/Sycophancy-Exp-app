@@ -7,9 +7,17 @@ function CommentFeed({ slug }) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    getComments(slug)
+    const controller = new AbortController();
+    setError(null);
+
+    getComments(slug, { signal: controller.signal })
       .then(setComments)
-      .catch((err) => setError(err.message));
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setError(err.message);
+      });
+
+    return () => controller.abort();
   }, [slug]);
 
   if (error) return <p className="error">{error}</p>;

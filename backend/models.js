@@ -8,48 +8,43 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
-class User extends Model {
+class SanitizedModel extends Model {
+  toJSON() {
+    const data = { ...this.get() };
+    const hiddenFields = this.constructor.hiddenFields ?? [];
+    for (const field of hiddenFields) {
+      delete data[field];
+    }
+    return data;
+  }
+}
+
+class User extends SanitizedModel {
   static associate() {
     this.hasMany(Article, { foreignKey: "userId", onDelete: "CASCADE" });
     this.hasMany(Comment, { foreignKey: "userId" });
   }
-
-  toJSON() {
-    const data = { ...this.get() };
-    delete data.id;
-    delete data.updatedAt;
-    delete data.createdAt;
-    return data;
-  }
 }
 
-class Article extends Model {
+User.hiddenFields = ["id", "createdAt", "updatedAt"];
+
+class Article extends SanitizedModel {
   static associate() {
     this.belongsTo(User, { foreignKey: "userId", as: "author" });
-    this.hasMany(Comment, { foreignKey: "articleId", onDelete: "cascade" });
-  }
-
-  toJSON() {
-    const data = { ...this.get() };
-    delete data.id;
-    delete data.userId;
-    return data;
+    this.hasMany(Comment, { foreignKey: "articleId", onDelete: "CASCADE" });
   }
 }
 
-class Comment extends Model {
+Article.hiddenFields = ["id", "userId"];
+
+class Comment extends SanitizedModel {
   static associate() {
     this.belongsTo(Article, { foreignKey: "articleId" });
     this.belongsTo(User, { as: "author", foreignKey: "userId" });
   }
-
-  toJSON() {
-    const data = { ...this.get() };
-    delete data.articleId;
-    delete data.userId;
-    return data;
-  }
 }
+
+Comment.hiddenFields = ["articleId", "userId"];
 
 User.init(
   { username: DataTypes.STRING },
