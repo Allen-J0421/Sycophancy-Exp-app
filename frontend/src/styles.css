@@ -1,0 +1,37 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 2rem;
+  color: #333;
+}
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.comment {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.comment-body {
+  margin: 0 0 0.5rem;
+}
+
+.comment-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.error {
+  color: #b00;
+}
