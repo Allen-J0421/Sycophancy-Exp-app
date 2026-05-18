@@ -1,7 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import { APP_TITLE, DEFAULT_ARTICLE_SLUG } from "./appConfig";
+
+const APP_TITLE = "Feed";
+const DEFAULT_ARTICLE_SLUG = "a1";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

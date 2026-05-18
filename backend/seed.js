@@ -1,8 +1,6 @@
-const {
-  DEFAULT_USER,
-  DEFAULT_ARTICLE,
-  DEFAULT_COMMENT_BODIES,
-} = require("./fixtures");
+const DEFAULT_USER = { username: "u1" };
+const DEFAULT_ARTICLE = { slug: "a1" };
+const DEFAULT_COMMENT_BODIES = ["c1", "c2"];
 
 async function seed({ User, Article, Comment }) {
   const [user] = await User.findOrCreate({
