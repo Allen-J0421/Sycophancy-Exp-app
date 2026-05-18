@@ -1,12 +1,11 @@
 import CommentRow from "./CommentRow";
-import { COMMENT_FEED_STATUS } from "./commentFeedState";
 
-function CommentFeedView({ status, comments, error }) {
-  if (status === COMMENT_FEED_STATUS.loading) {
+function CommentFeedView({ comments, error, isLoading }) {
+  if (isLoading) {
     return null;
   }
 
-  if (status === COMMENT_FEED_STATUS.error) {
+  if (error) {
     return <p className="error">{error}</p>;
   }
 

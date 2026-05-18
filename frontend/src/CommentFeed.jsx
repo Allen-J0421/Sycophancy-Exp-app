@@ -2,9 +2,9 @@ import useComments from "./useComments";
 import CommentFeedView from "./CommentFeedView";
 
 function CommentFeed({ slug }) {
-  const { status, comments, error } = useComments(slug);
+  const feed = useComments(slug);
 
-  return <CommentFeedView status={status} comments={comments} error={error} />;
+  return <CommentFeedView {...feed} />;
 }
 
 export default CommentFeed;

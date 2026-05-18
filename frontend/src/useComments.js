@@ -1,24 +1,31 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useState } from "react";
 import { getComments } from "./api";
-import { commentsReducer, createLoadingState } from "./commentFeedState";
 
 function useComments(slug) {
-  const [state, dispatch] = useReducer(
-    commentsReducer,
-    undefined,
-    createLoadingState,
-  );
+  const [state, setState] = useState({
+    comments: [],
+    error: null,
+    isLoading: true,
+  });
 
   useEffect(() => {
     let isActive = true;
     const controller = new AbortController();
 
-    dispatch({ type: "loading" });
+    setState({
+      comments: [],
+      error: null,
+      isLoading: true,
+    });
 
     getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
         if (isActive) {
-          dispatch({ type: "success", comments: nextComments });
+          setState({
+            comments: nextComments,
+            error: null,
+            isLoading: false,
+          });
         }
       })
       .catch((err) => {
@@ -26,10 +33,11 @@ function useComments(slug) {
           return;
         }
 
-        dispatch({
-          type: "error",
+        setState({
+          comments: [],
           error:
             err instanceof Error ? err.message : "Failed to load comments",
+          isLoading: false,
         });
       });
 
