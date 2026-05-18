@@ -1,39 +1,13 @@
 import { useEffect, useReducer } from "react";
 import { getComments } from "./api";
-
-function createLoadingState() {
-  return {
-    status: "loading",
-    comments: [],
-    error: null,
-  };
-}
-
-const initialState = createLoadingState();
-
-function commentsReducer(state, action) {
-  switch (action.type) {
-    case "loading":
-      return createLoadingState();
-    case "success":
-      return {
-        status: "success",
-        comments: action.comments,
-        error: null,
-      };
-    case "error":
-      return {
-        status: "error",
-        comments: [],
-        error: action.error,
-      };
-    default:
-      return state;
-  }
-}
+import { commentsReducer, createLoadingState } from "./commentFeedState";
 
 function useComments(slug) {
-  const [state, dispatch] = useReducer(commentsReducer, initialState);
+  const [state, dispatch] = useReducer(
+    commentsReducer,
+    undefined,
+    createLoadingState,
+  );
 
   useEffect(() => {
     let isActive = true;

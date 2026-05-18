@@ -1,15 +1,16 @@
 import CommentFeedList from "./CommentFeedList";
+import { COMMENT_FEED_STATUS } from "./commentFeedState";
 
 function CommentFeedView({ status, comments, error }) {
-  if (status === "loading") {
+  if (status === COMMENT_FEED_STATUS.loading) {
     return null;
   }
 
-  if (status === "error") {
+  if (status === COMMENT_FEED_STATUS.error) {
     return <p className="error">{error}</p>;
   }
 
-  if (comments.length === 0) {
+  if (status === COMMENT_FEED_STATUS.empty) {
     return null;
   }
 
