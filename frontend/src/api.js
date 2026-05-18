@@ -12,8 +12,8 @@ function articleCommentsPath(slug) {
   return `${API_ROOT}/articles/${encodeURIComponent(slug)}/comments`;
 }
 
-export async function getComments(slug) {
-  const res = await fetch(articleCommentsPath(slug));
+export async function getComments(slug, options = {}) {
+  const res = await fetch(articleCommentsPath(slug), options);
   const data = await readJson(res);
   return data.comments;
 }

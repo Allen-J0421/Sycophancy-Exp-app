@@ -26,11 +26,12 @@ function useComments(slug) {
   );
 
   useEffect(() => {
+    const controller = new AbortController();
     let isActive = true;
 
     dispatch({ type: "load" });
 
-    getComments(slug)
+    getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
         if (isActive) {
           dispatch({ type: "success", comments: nextComments });
@@ -44,6 +45,7 @@ function useComments(slug) {
 
     return () => {
       isActive = false;
+      controller.abort();
     };
   }, [slug]);
 
