@@ -2,7 +2,7 @@ const { sequelize } = require("./database");
 const { User, Article, Comment } = require("./models");
 const { seed } = require("./seed");
 const { createApp } = require("./app");
-const { createCommentService } = require("./commentService");
+const { createCommentService } = require("./comments");
 
 const PORT = 3001;
 const listCommentsBySlug = createCommentService({ Article, User });
