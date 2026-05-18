@@ -1,14 +1,11 @@
-function CommentRow({ body, author, createdAt }) {
-  const username = author?.username ?? "unknown";
-  const date = createdAt ? new Date(createdAt).toLocaleDateString() : "";
+import CommentMeta from "./CommentMeta";
 
+function CommentRow({ body, author, createdAt }) {
   return (
-    <div className="comment">
+    <article className="comment">
       <p className="comment-body">{body}</p>
-      <p className="comment-meta">
-        {username} · {date}
-      </p>
-    </div>
+      <CommentMeta author={author} createdAt={createdAt} />
+    </article>
   );
 }
 
