@@ -1,10 +1,13 @@
-import CommentFeed from "./CommentFeed";
+import CommentFeedView from "./CommentFeedView";
+import useComments from "./useComments";
 
 function App({ title, slug }) {
+  const feed = useComments(slug);
+
   return (
     <main className="page">
       <h1>{title}</h1>
-      <CommentFeed slug={slug} />
+      <CommentFeedView {...feed} />
     </main>
   );
 }
