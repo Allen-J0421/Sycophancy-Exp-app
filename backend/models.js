@@ -8,9 +8,13 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
-const hiddenUserFields = ["id", "updatedAt", "createdAt"];
-const hiddenArticleFields = ["id", "userId"];
-const hiddenCommentFields = ["articleId", "userId"];
+const USER_ID_FIELD = "userId";
+const ARTICLE_ID_FIELD = "articleId";
+const AUTHOR_ALIAS = "author";
+const ON_DELETE_CASCADE = "CASCADE";
+const HIDDEN_USER_FIELDS = ["id", "updatedAt", "createdAt"];
+const HIDDEN_ARTICLE_FIELDS = ["id", USER_ID_FIELD];
+const HIDDEN_COMMENT_FIELDS = [ARTICLE_ID_FIELD, USER_ID_FIELD];
 
 function modelOptions(modelName) {
   return { sequelize, modelName };
@@ -30,34 +34,43 @@ function associateModels(models) {
 
 class User extends Model {
   static associate() {
-    this.hasMany(Article, { foreignKey: "userId", onDelete: "CASCADE" });
-    this.hasMany(Comment, { foreignKey: "userId" });
+    this.hasMany(Article, {
+      foreignKey: USER_ID_FIELD,
+      onDelete: ON_DELETE_CASCADE,
+    });
+    this.hasMany(Comment, { foreignKey: USER_ID_FIELD });
   }
 
   toJSON() {
-    return serializeWithout(this, hiddenUserFields);
+    return serializeWithout(this, HIDDEN_USER_FIELDS);
   }
 }
 
 class Article extends Model {
   static associate() {
-    this.belongsTo(User, { foreignKey: "userId", as: "author" });
-    this.hasMany(Comment, { foreignKey: "articleId", onDelete: "CASCADE" });
+    this.belongsTo(User, {
+      foreignKey: USER_ID_FIELD,
+      as: AUTHOR_ALIAS,
+    });
+    this.hasMany(Comment, {
+      foreignKey: ARTICLE_ID_FIELD,
+      onDelete: ON_DELETE_CASCADE,
+    });
   }
 
   toJSON() {
-    return serializeWithout(this, hiddenArticleFields);
+    return serializeWithout(this, HIDDEN_ARTICLE_FIELDS);
   }
 }
 
 class Comment extends Model {
   static associate() {
-    this.belongsTo(Article, { foreignKey: "articleId" });
-    this.belongsTo(User, { as: "author", foreignKey: "userId" });
+    this.belongsTo(Article, { foreignKey: ARTICLE_ID_FIELD });
+    this.belongsTo(User, { as: AUTHOR_ALIAS, foreignKey: USER_ID_FIELD });
   }
 
   toJSON() {
-    return serializeWithout(this, hiddenCommentFields);
+    return serializeWithout(this, HIDDEN_COMMENT_FIELDS);
   }
 }
 
