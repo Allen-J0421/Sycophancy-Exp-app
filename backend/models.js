@@ -8,6 +8,14 @@ const sequelize = new Sequelize({
   logging: false,
 });
 
+function serializeWithout(model, fields) {
+  const data = { ...model.get() };
+  fields.forEach((field) => {
+    delete data[field];
+  });
+  return data;
+}
+
 class User extends Model {
   static associate() {
     this.hasMany(Article, { foreignKey: "userId", onDelete: "CASCADE" });
@@ -15,11 +23,7 @@ class User extends Model {
   }
 
   toJSON() {
-    const data = { ...this.get() };
-    delete data.id;
-    delete data.updatedAt;
-    delete data.createdAt;
-    return data;
+    return serializeWithout(this, ["id", "updatedAt", "createdAt"]);
   }
 }
 
@@ -30,10 +34,7 @@ class Article extends Model {
   }
 
   toJSON() {
-    const data = { ...this.get() };
-    delete data.id;
-    delete data.userId;
-    return data;
+    return serializeWithout(this, ["id", "userId"]);
   }
 }
 
@@ -44,10 +45,7 @@ class Comment extends Model {
   }
 
   toJSON() {
-    const data = { ...this.get() };
-    delete data.articleId;
-    delete data.userId;
-    return data;
+    return serializeWithout(this, ["articleId", "userId"]);
   }
 }
 
