@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getComments } from "../api/comments";
+import { getComments } from "../api";
 
 export function useComments(slug) {
   const [comments, setComments] = useState([]);

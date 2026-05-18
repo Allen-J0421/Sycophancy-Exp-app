@@ -1,4 +1,4 @@
-import CommentFeed from "./components/CommentFeed";
+import { CommentFeed } from "./components";
 
 const SLUG = "a1";
 
