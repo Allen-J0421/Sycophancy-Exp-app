@@ -7,17 +7,31 @@ const { seed: seedDatabase } = require("./seed");
 const DEFAULT_PORT = 3001;
 const ARTICLES_API_ROUTE = "/api/articles";
 
-function createApp() {
+function createApp({
+  Article: ArticleModel = Article,
+  User: UserModel = User,
+} = {}) {
   const app = express();
 
   app.use(cors());
-  app.use(ARTICLES_API_ROUTE, createCommentsRouter({ Article, User }));
+  app.use(
+    ARTICLES_API_ROUTE,
+    createCommentsRouter({ Article: ArticleModel, User: UserModel }),
+  );
 
   return app;
 }
 
-function seed() {
-  return seedDatabase({ User, Article, Comment });
+function seed({
+  User: UserModel = User,
+  Article: ArticleModel = Article,
+  Comment: CommentModel = Comment,
+} = {}) {
+  return seedDatabase({
+    User: UserModel,
+    Article: ArticleModel,
+    Comment: CommentModel,
+  });
 }
 
 async function prepareDatabase() {
