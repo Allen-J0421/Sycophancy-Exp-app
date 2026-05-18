@@ -1,5 +1,5 @@
-export async function getComments(slug) {
-  const res = await fetch(`/api/articles/${slug}/comments`);
+export async function getComments(slug, options = {}) {
+  const res = await fetch(`/api/articles/${slug}/comments`, options);
   if (!res.ok) {
     throw new Error(`Failed to load comments: ${res.status}`);
   }
