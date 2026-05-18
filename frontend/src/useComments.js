@@ -29,18 +29,20 @@ function useComments(slug) {
     const controller = new AbortController();
     let isActive = true;
 
+    function dispatchIfActive(action) {
+      if (isActive) {
+        dispatch(action);
+      }
+    }
+
     dispatch({ type: "load" });
 
     getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
-        if (isActive) {
-          dispatch({ type: "success", comments: nextComments });
-        }
+        dispatchIfActive({ type: "success", comments: nextComments });
       })
       .catch((err) => {
-        if (isActive) {
-          dispatch({ type: "failure", message: err.message });
-        }
+        dispatchIfActive({ type: "failure", message: err.message });
       });
 
     return () => {
