@@ -26,4 +26,4 @@ function createCommentService({ Article, User }) {
   };
 }
 
-module.exports = { createCommentService, getCommentsBySlug };
+module.exports = { createCommentService };
