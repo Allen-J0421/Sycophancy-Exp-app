@@ -5,12 +5,13 @@ const { createCommentsRouter } = require("./comments");
 const { seed: seedDatabase } = require("./seed");
 
 const DEFAULT_PORT = 3001;
+const ARTICLES_API_ROUTE = "/api/articles";
 
 function createApp() {
   const app = express();
 
   app.use(cors());
-  app.use(createCommentsRouter({ Article, User }));
+  app.use(ARTICLES_API_ROUTE, createCommentsRouter({ Article, User }));
 
   return app;
 }

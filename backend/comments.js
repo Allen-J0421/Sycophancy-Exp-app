@@ -1,6 +1,6 @@
 const express = require("express");
 
-const COMMENTS_ROUTE = "/api/articles/:slug/comments";
+const COMMENTS_ROUTE = "/:slug/comments";
 const AUTHOR_ATTRIBUTES = ["username"];
 
 function sendApiError(res, status, error) {
