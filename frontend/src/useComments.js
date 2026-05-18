@@ -6,13 +6,19 @@ const initialState = {
   error: null,
 };
 
+const COMMENT_ACTION = {
+  load: "load",
+  success: "success",
+  failure: "failure",
+};
+
 function commentsReducer(state, action) {
   switch (action.type) {
-    case "load":
+    case COMMENT_ACTION.load:
       return { ...state, error: null };
-    case "success":
+    case COMMENT_ACTION.success:
       return { comments: action.comments, error: null };
-    case "failure":
+    case COMMENT_ACTION.failure:
       return { ...state, error: action.message };
     default:
       return state;
@@ -35,14 +41,20 @@ function useComments(slug) {
       }
     }
 
-    dispatch({ type: "load" });
+    dispatch({ type: COMMENT_ACTION.load });
 
     getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
-        dispatchIfActive({ type: "success", comments: nextComments });
+        dispatchIfActive({
+          type: COMMENT_ACTION.success,
+          comments: nextComments,
+        });
       })
       .catch((err) => {
-        dispatchIfActive({ type: "failure", message: err.message });
+        dispatchIfActive({
+          type: COMMENT_ACTION.failure,
+          message: err.message,
+        });
       });
 
     return () => {
