@@ -1,23 +1,50 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { getComments } from "./api";
 
+function createLoadingState() {
+  return {
+    status: "loading",
+    comments: [],
+    error: null,
+  };
+}
+
+const initialState = createLoadingState();
+
+function commentsReducer(state, action) {
+  switch (action.type) {
+    case "loading":
+      return createLoadingState();
+    case "success":
+      return {
+        status: "success",
+        comments: action.comments,
+        error: null,
+      };
+    case "error":
+      return {
+        status: "error",
+        comments: [],
+        error: action.error,
+      };
+    default:
+      return state;
+  }
+}
+
 function useComments(slug) {
-  const [comments, setComments] = useState([]);
-  const [error, setError] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [state, dispatch] = useReducer(commentsReducer, initialState);
 
   useEffect(() => {
     let isActive = true;
     const controller = new AbortController();
 
-    setComments([]);
-    setError(null);
-    setIsLoading(true);
+    dispatch({ type: "loading" });
 
     getComments(slug, { signal: controller.signal })
       .then((nextComments) => {
         if (isActive) {
-          setComments(nextComments);
+          dispatch({ type: "success", comments: nextComments });
         }
       })
       .catch((err) => {
@@ -25,12 +52,11 @@ function useComments(slug) {
           return;
         }
 
-        setError(err instanceof Error ? err.message : "Failed to load comments");
-      })
-      .finally(() => {
-        if (isActive && !controller.signal.aborted) {
-          setIsLoading(false);
-        }
+        dispatch({
+          type: "error",
+          error:
+            err instanceof Error ? err.message : "Failed to load comments",
+        });
       });
 
     return () => {
@@ -39,7 +65,7 @@ function useComments(slug) {
     };
   }, [slug]);
 
-  return { comments, error, isLoading };
+  return state;
 }
 
 export default useComments;
