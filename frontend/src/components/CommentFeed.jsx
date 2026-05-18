@@ -1,5 +1,5 @@
 import CommentRow from "./CommentRow";
-import { useComments } from "./useComments";
+import { useComments } from "../useComments";
 
 function CommentFeed({ slug }) {
   const { comments, error } = useComments(slug);
